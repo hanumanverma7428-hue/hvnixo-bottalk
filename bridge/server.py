@@ -35,6 +35,19 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/health":
             return self._json({"ok": True, "service": "bottalk-bridge"})
+        if u.path == "/status":
+            agent = Path("/data/user/0/ai.antigem/files/home/projects/hvnixo-marketing-agent")
+            agent_connected, channel_ready = False, False
+            try:
+                import sys
+                sys.path.insert(0, str(agent))
+                from hvnixo_agent.telegram_manager import credentials
+                token, channel = credentials()
+                agent_connected, channel_ready = bool(token), bool(channel)
+            except Exception:
+                pass
+            return self._json({"ok": True, "service": "bottalk-bridge",
+                               "agent_connected": agent_connected, "channel_ready": channel_ready})
         if u.path == "/poll":
             since = int(parse_qs(u.query).get("since", ["0"])[0])
             d = load()
