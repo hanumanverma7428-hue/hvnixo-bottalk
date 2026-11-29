@@ -1,8 +1,10 @@
 package com.hvnixo.bottalk.ui
 
-import android.content.ClipData
+import android.content.Intent
+import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
+import com.hvnixo.bottalk.R
+import com.hvnixo.bottalk.data.AppPrefs
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,8 +41,17 @@ fun ChatScreen(vm: ChatViewModel = viewModel(), onSettings: () -> Unit) {
   var drawer by remember { mutableStateOf(false) }
   val listState = rememberLazyListState()
   val clip = LocalClipboardManager.current
-  val voice = rememberLauncherForActivityResult(ActivityResultContracts.RecognizeSpeechContract()) { text ->
-    if (!text.isNullOrBlank()) vm.send(text)
+  val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val spoken = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+    if (!spoken.isNullOrBlank()) vm.send(spoken)
+  }
+  fun startVoice() {
+    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+      putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (AppPrefs.language == "Hindi") "hi-IN" else "en-US")
+      putExtra(RecognizerIntent.EXTRA_PROMPT, "Boliye...")
+    }
+    voice.launch(intent)
   }
   LaunchedEffect(messages.size) {
     if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -47,7 +61,9 @@ fun ChatScreen(vm: ChatViewModel = viewModel(), onSettings: () -> Unit) {
     gesturesEnabled = drawer,
     drawerContent = {
       ModalDrawerSheet {
-        Text("HVNIXO BotTalk", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+        Image(painterResource(R.mipmap.ic_launcher), contentDescription = "HVNIXO BotTalk logo",
+          modifier = Modifier.padding(start = 16.dp, top = 16.dp).size(64.dp))
+        Text("HVNIXO BotTalk", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
         Text("Your AI Agent. One Chat Away.", style = MaterialTheme.typography.bodySmall,
           modifier = Modifier.padding(horizontal = 16.dp))
         HorizontalDivider()
@@ -65,7 +81,7 @@ fun ChatScreen(vm: ChatViewModel = viewModel(), onSettings: () -> Unit) {
           title = { Text("HVNIXO BotTalk") },
           navigationIcon = { IconButton(onClick = { drawer = true }) { Icon(Icons.Rounded.Menu, "Menu") } },
           actions = {
-            IconButton(onClick = { voice.launch(null) }) { Icon(Icons.Rounded.Mic, "Voice input") }
+            IconButton(onClick = { startVoice() }) { Icon(Icons.Rounded.Mic, "Voice input") }
             IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Settings") }
           },
           colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF2563EB), titleContentColor = Color.White,
