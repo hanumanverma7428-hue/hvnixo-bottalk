@@ -20,7 +20,7 @@ Skeleton + UI + bridge + CI created. Not yet verified until GitHub Actions runs.
 
 ## Two Telegram bots (status honest)
 
-Target model per `PROMPTS/MASTER_BOT_TALK.md`: **Bot A (@asistent/Assistant)** = friendly chat assistant; **Bot B (@ceo)** = professional task/execution agent. Separate token, separate chat, separate history per bot; no message crossing; no token hardcoded in APK; webhook/polling conflicts checked (`getWebhookInfo`: no webhook, pending=0); existing single-bot connection is NOT replaced.
+Target model per `PROMPTS/MASTER_BOT_TALK.md`: **Bot A (assistant chat bot; on this device `@NixoAssistantcoolbot`, a.k.a. `@asistent`)** = friendly chat assistant; **Bot B (@ceo)** = professional task/execution agent. Separate token, separate chat, separate history per bot; no message crossing; no token hardcoded in APK; webhook/polling conflicts checked (`getWebhookInfo`: no webhook, pending=0); existing single-bot connection is NOT replaced.
 
 Currently on this device only **one** token is configured (`TELEGRAM_BOT_TOKEN`, bot `@NixoAssistantcoolbot`, used today for Assistant-style chat; `@ceo` is a separate channel bot without a token here). To activate the full two-bot split, add a second token securely (never paste in chat): `CEO_BOT_TOKEN` + `CEO_CHANNEL_ID`, separate inbox. See `@asistent` vs `@ceo` roles in marketing-agent `telegram_manager`.
 
